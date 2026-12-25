@@ -105,11 +105,13 @@ def try_get_gpu_info():
         import GPUtil
         gpu_info = {}
         gpus = GPUtil.getGPUs()
+        if not gpus:
+            return {"Status": "No NVIDIA GPU detected"}
         for i, gpu in enumerate(gpus):
             gpu_info[f"GPU {i}"] = {
                 "Name": gpu.name,
                 "ID": gpu.id,
-                "Load": f"{gpu.load*100}%",
+                "Load": f"{gpu.load*100:.1f}%",
                 "Free Memory": f"{gpu.memoryFree}MB",
                 "Used Memory": f"{gpu.memoryUsed}MB",
                 "Total Memory": f"{gpu.memoryTotal}MB",
