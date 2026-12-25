@@ -80,7 +80,11 @@ def get_disk_info():
     for partition in partitions:
         try:
             partition_usage = psutil.disk_usage(partition.mountpoint)
-            disk_info[f"Device {partition.device}"] = {
+            name = f"Device {partition.device}"
+            if name in disk_info:
+                # Same device mounted in more than one place
+                name = f"{name} ({partition.mountpoint})"
+            disk_info[name] = {
                 "Mountpoint": partition.mountpoint,
                 "File System": partition.fstype,
                 "Total Size": get_size(partition_usage.total),
