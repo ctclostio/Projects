@@ -30,6 +30,9 @@ def get_cpu_info():
     """
     Get CPU information
     """
+    # Sample the cores first: this blocks for a second, so the overall figure
+    # below (measured since psutil was imported) covers a real interval.
+    core_usage = psutil.cpu_percent(percpu=True, interval=1)
     cpu_freq = psutil.cpu_freq()
     cpu_info = {
         "Physical Cores": psutil.cpu_count(logical=False),
@@ -40,7 +43,7 @@ def get_cpu_info():
     }
     
     # Add per-core usage
-    for i, percentage in enumerate(psutil.cpu_percent(percpu=True, interval=1)):
+    for i, percentage in enumerate(core_usage):
         cpu_info[f"Core {i} Usage"] = f"{percentage}%"
     
     return cpu_info
