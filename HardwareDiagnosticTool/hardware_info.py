@@ -33,11 +33,15 @@ def get_cpu_info():
     # Sample the cores first: this blocks for a second, so the overall figure
     # below (measured since psutil was imported) covers a real interval.
     core_usage = psutil.cpu_percent(percpu=True, interval=1)
-    cpu_freq = psutil.cpu_freq()
+    try:
+        cpu_freq = psutil.cpu_freq()
+    except Exception:
+        # Not readable or not supported on every system
+        cpu_freq = None
     cpu_info = {
         "Physical Cores": psutil.cpu_count(logical=False),
         "Total Cores": psutil.cpu_count(logical=True),
-        "Max Frequency": f"{cpu_freq.max:.2f}Mhz" if cpu_freq else "N/A",
+        "Max Frequency": f"{cpu_freq.max:.2f}Mhz" if cpu_freq and cpu_freq.max else "N/A",
         "Current Frequency": f"{cpu_freq.current:.2f}Mhz" if cpu_freq else "N/A",
         "CPU Usage": f"{psutil.cpu_percent()}%"
     }
