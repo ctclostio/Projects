@@ -30,17 +30,24 @@ def get_cpu_info():
     """
     Get CPU information
     """
-    cpu_freq = psutil.cpu_freq()
+    # Sample the cores first: this blocks for a second, so the overall figure
+    # below (measured since psutil was imported) covers a real interval.
+    core_usage = psutil.cpu_percent(percpu=True, interval=1)
+    try:
+        cpu_freq = psutil.cpu_freq()
+    except Exception:
+        # Not readable or not supported on every system
+        cpu_freq = None
     cpu_info = {
         "Physical Cores": psutil.cpu_count(logical=False),
         "Total Cores": psutil.cpu_count(logical=True),
-        "Max Frequency": f"{cpu_freq.max:.2f}Mhz" if cpu_freq else "N/A",
+        "Max Frequency": f"{cpu_freq.max:.2f}Mhz" if cpu_freq and cpu_freq.max else "N/A",
         "Current Frequency": f"{cpu_freq.current:.2f}Mhz" if cpu_freq else "N/A",
         "CPU Usage": f"{psutil.cpu_percent()}%"
     }
     
     # Add per-core usage
-    for i, percentage in enumerate(psutil.cpu_percent(percpu=True, interval=1)):
+    for i, percentage in enumerate(core_usage):
         cpu_info[f"Core {i} Usage"] = f"{percentage}%"
     
     return cpu_info
@@ -73,7 +80,11 @@ def get_disk_info():
     for partition in partitions:
         try:
             partition_usage = psutil.disk_usage(partition.mountpoint)
-            disk_info[f"Device {partition.device}"] = {
+            name = f"Device {partition.device}"
+            if name in disk_info:
+                # Same device mounted in more than one place
+                name = f"{name} ({partition.mountpoint})"
+            disk_info[name] = {
                 "Mountpoint": partition.mountpoint,
                 "File System": partition.fstype,
                 "Total Size": get_size(partition_usage.total),
@@ -94,11 +105,13 @@ def try_get_gpu_info():
         import GPUtil
         gpu_info = {}
         gpus = GPUtil.getGPUs()
+        if not gpus:
+            return {"Status": "No NVIDIA GPU detected"}
         for i, gpu in enumerate(gpus):
             gpu_info[f"GPU {i}"] = {
                 "Name": gpu.name,
                 "ID": gpu.id,
-                "Load": f"{gpu.load*100}%",
+                "Load": f"{gpu.load*100:.1f}%",
                 "Free Memory": f"{gpu.memoryFree}MB",
                 "Used Memory": f"{gpu.memoryUsed}MB",
                 "Total Memory": f"{gpu.memoryTotal}MB",
