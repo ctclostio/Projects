@@ -8,7 +8,7 @@ A cross-platform Python tool for gathering detailed hardware information about y
 - GPU information (if available)
 
 ## Requirements
-- Python 3.6 or higher
+- Python 3.7 or higher
 - pip (Python package installer)
 
 ## Installation
@@ -64,4 +64,12 @@ pip install -r requirements.txt
 ```
 
 ### GPU Information Not Available
-GPU information requires compatible graphics drivers and may not be available on all systems. The tool will continue to function and display other system information even if GPU data cannot be retrieved.
+GPU information is read with the optional GPUtil package, which is not in `requirements.txt` and only supports NVIDIA cards (it needs the NVIDIA driver's `nvidia-smi`). To enable it:
+```bash
+pip install gputil
+
+# On Python 3.12 or higher, GPUtil also needs:
+pip install setuptools
+```
+
+GPU information may not be available on all systems. The tool will continue to function and display other system information even if GPU data cannot be retrieved.
